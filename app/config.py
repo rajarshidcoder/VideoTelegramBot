@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     ytdlp_js_runtime: str = "deno"
     ytdlp_remote_components: str = "ejs:github"
     ytdlp_pot_provider_url: str = ""
+    ytdlp_proxy: str = ""
+    ytdlp_youtube_clients: str = ""
     allow_generic_extractor: bool = False
     allowed_domains: str = ""
 
@@ -60,6 +62,10 @@ class Settings(BaseSettings):
     @property
     def audio_bitrate_list(self) -> list[int]:
         return sorted({int(x) for x in _csv(self.audio_bitrates)})
+
+    @property
+    def youtube_client_list(self) -> list[str]:
+        return _csv(self.ytdlp_youtube_clients)
 
     @property
     def remote_component_list(self) -> list[str]:

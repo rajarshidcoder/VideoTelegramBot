@@ -88,6 +88,8 @@ YouTube often blocks server/datacenter IPs. Fix it by giving yt-dlp your cookies
 2. Save the file as `secrets/cookies.txt` in this project.
 3. `docker compose restart bot api`
 
+If cookies alone don't help, your server's IP is probably flagged (common on cloud hosts). Set `YTDLP_PROXY` to a residential proxy, and optionally `YTDLP_YOUTUBE_CLIENTS` (e.g. `tv,android_vr`) to try other player clients.
+
 Cookies expire eventually; re-export when the error comes back. The `secrets/` folder is git-ignored.
 
 ## Notes

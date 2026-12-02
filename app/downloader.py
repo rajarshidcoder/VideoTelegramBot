@@ -171,9 +171,16 @@ class Downloader:
             opts["js_runtimes"] = {s.ytdlp_js_runtime: {}}
         if s.remote_component_list:
             opts["remote_components"] = s.remote_component_list
+        if s.ytdlp_proxy:
+            opts["proxy"] = s.ytdlp_proxy  # e.g. http://user:pass@host:port (residential proxy)
+        extractor_args: dict = {}
         if s.ytdlp_pot_provider_url:
             # bgutil PO-token provider plugin: mints tokens automatically, no manual steps.
-            opts["extractor_args"] = {"youtubepot-bgutilhttp": {"base_url": [s.ytdlp_pot_provider_url]}}
+            extractor_args["youtubepot-bgutilhttp"] = {"base_url": [s.ytdlp_pot_provider_url]}
+        if s.youtube_client_list:
+            extractor_args["youtube"] = {"player_client": s.youtube_client_list}
+        if extractor_args:
+            opts["extractor_args"] = extractor_args
         if not s.allow_generic_extractor:
             opts["allowed_extractors"] = ["default", "-generic"]
         return opts
