@@ -80,6 +80,16 @@ app/
 Dockerfile, docker-compose.yml
 ```
 
+## YouTube "Sign in to confirm you're not a bot"
+
+YouTube often blocks server/datacenter IPs. Fix it by giving yt-dlp your cookies:
+
+1. In a browser logged in to YouTube (a throwaway account is safest), export cookies in Netscape format with an extension such as "Get cookies.txt LOCALLY".
+2. Save the file as `secrets/cookies.txt` in this project.
+3. `docker compose restart bot api`
+
+Cookies expire eventually; re-export when the error comes back. The `secrets/` folder is git-ignored.
+
 ## Notes
 
 - **Size estimates** come from yt-dlp's format metadata for video and from duration × bitrate for audio. They are approximate (shown with `~`). Options over `MAX_FILE_MB` are marked ⚠️ and refused.

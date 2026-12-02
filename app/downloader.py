@@ -37,6 +37,8 @@ class DownloadedFile:
 
 def _clean_error(exc: Exception) -> str:
     text = _ANSI.sub("", str(exc)).replace("ERROR:", "").strip()
+    if "confirm you" in text and "not a bot" in text:
+        return "YouTube is asking for a login check. The bot admin needs to refresh cookies.txt."
     return text[:300] or "unknown error"
 
 
@@ -158,7 +160,7 @@ class Downloader:
             "socket_timeout": 30,
             "max_filesize": s.max_file_bytes,
         }
-        if s.ytdlp_cookies_file:
+        if s.ytdlp_cookies_file and Path(s.ytdlp_cookies_file).is_file():
             opts["cookiefile"] = s.ytdlp_cookies_file
         if s.ytdlp_js_runtime:
             opts["js_runtimes"] = {s.ytdlp_js_runtime: {}}
