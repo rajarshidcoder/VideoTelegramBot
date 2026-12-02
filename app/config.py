@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     ytdlp_cookies_file: str = ""
     ytdlp_js_runtime: str = "deno"
     ytdlp_remote_components: str = "ejs:github"
+    ytdlp_pot_provider_url: str = ""
     allow_generic_extractor: bool = False
     allowed_domains: str = ""
 

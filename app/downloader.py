@@ -11,7 +11,7 @@ from yt_dlp import YoutubeDL
 from yt_dlp.utils import DownloadError, sanitize_filename
 
 from app.config import Settings
-from app.errors import MediaError
+from app.errors import BotCheckError, MediaError
 from app.models import MediaInfo, MediaKind, QualityOption
 
 log = logging.getLogger(__name__)
@@ -35,10 +35,15 @@ class DownloadedFile:
     height: int | None
 
 
+def _wrap(exc: Exception, prefix: str) -> MediaError:
+    text = _clean_error(exc)
+    if "not a bot" in text:
+        return BotCheckError("YouTube is asking for a login check. The bot admin needs to refresh cookies.txt.")
+    return MediaError(f"{prefix}: {text}")
+
+
 def _clean_error(exc: Exception) -> str:
     text = _ANSI.sub("", str(exc)).replace("ERROR:", "").strip()
-    if "confirm you" in text and "not a bot" in text:
-        return "YouTube is asking for a login check. The bot admin needs to refresh cookies.txt."
     return text[:300] or "unknown error"
 
 
@@ -102,7 +107,7 @@ class Downloader:
                 try:
                     result = ydl.process_ie_result(info, download=True)
                 except DownloadError as exc:
-                    raise MediaError(f"Download failed: {_clean_error(exc)}") from exc
+                    raise _wrap(exc, "Download failed") from exc
 
             path = self._output_path(result, Path(tmp))
             size = path.stat().st_size
@@ -166,6 +171,9 @@ class Downloader:
             opts["js_runtimes"] = {s.ytdlp_js_runtime: {}}
         if s.remote_component_list:
             opts["remote_components"] = s.remote_component_list
+        if s.ytdlp_pot_provider_url:
+            # bgutil PO-token provider plugin: mints tokens automatically, no manual steps.
+            opts["extractor_args"] = {"youtubepot-bgutilhttp": {"base_url": [s.ytdlp_pot_provider_url]}}
         if not s.allow_generic_extractor:
             opts["allowed_extractors"] = ["default", "-generic"]
         return opts
@@ -194,7 +202,7 @@ class Downloader:
         try:
             info = ydl.extract_info(url, download=False)
         except DownloadError as exc:
-            raise MediaError(f"Couldn't read that link: {_clean_error(exc)}") from exc
+            raise _wrap(exc, "Couldn't read that link") from exc
         if not info:
             raise MediaError("Couldn't find any media at that link.")
         return info

@@ -12,6 +12,11 @@ services:
       timeout: 3s
       retries: 10
 
+  pot:
+    # Generates YouTube PO tokens for yt-dlp (bgutil plugin talks to this over HTTP).
+    image: brainicism/bgutil-ytdlp-pot-provider
+    restart: unless-stopped
+
   bot:
     build: .
     command: ["python", "main.py", "bot"]
@@ -24,6 +29,8 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+      pot:
+        condition: service_started
 
   api:
     build: .

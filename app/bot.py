@@ -148,7 +148,10 @@ async def on_url(message: Message, service: MediaService) -> None:
     url = URL_RE.search(message.text).group(0)
     status = await message.answer("🔍 Looking that up…")
     try:
-        info = await service.get_info(url)
+        async def hold_on() -> None:
+            await status.edit_text("⏳ Hold on a bit…")
+
+        info = await service.get_info(url, on_retry=hold_on)
     except MediaError as exc:
         await status.edit_text(f"❌ {html.escape(str(exc))}")
         return
@@ -230,7 +233,10 @@ async def _deliver(msg: Message, service: MediaService, session: Session, kind: 
         await msg.edit_text(f"⏳ Downloading…\n{_describe(session)}", reply_markup=None)
         # "sending video/audio…" stays visible in the chat header for the whole download + upload.
         async with ChatActionSender(bot=msg.bot, chat_id=msg.chat.id, action=action):
-            stored = await service.download(session.info.url, kind, quality)
+            async def hold_on() -> None:
+                await msg.edit_text("⏳ Hold on a bit…")
+
+            stored = await service.download(session.info.url, kind, quality, on_retry=hold_on)
 
             loaded = await service.store.load_file(stored.file_id)
             if loaded is None:
