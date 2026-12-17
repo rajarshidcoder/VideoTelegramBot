@@ -92,6 +92,24 @@ If cookies alone don't help, your server's IP is probably flagged (common on clo
 
 Cookies expire eventually; re-export when the error comes back. The `secrets/` folder is git-ignored.
 
+## Deploying (GitHub Actions)
+
+**Actions → Deploy → Run workflow → pick the branch.** It only ever runs when you start it.
+
+1. **Build and smoke test** on GitHub: builds the images, imports all the code, starts Redis and the API and checks `/health`. If this fails, the server is not touched.
+2. **Deploy** over SSH ([deploy.sh](.github/scripts/deploy.sh)): checks Docker, `.env` and disk space, checks out the tested commit, runs `docker compose up -d --build`, then checks that the API is healthy, the bot is not crash-looping and it can log in to Telegram. If any of those checks fail, it goes back to the previous commit.
+
+Required repository secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Value |
+|---|---|
+| `SSH_HOST` | Server IP |
+| `SSH_USER` | `ubuntu` |
+| `SSH_KEY` | Full contents of the private key file |
+| `SSH_KNOWN_HOSTS` | Output of `ssh-keygen -F <server-ip>` on a computer that already connects to the server |
+
+The server's port 22 must accept connections from any IP, because GitHub's runners have no fixed address. After a deploy the server's repo is on a "detached HEAD"; that is expected, and `git pull origin main` by hand still works.
+
 ## Notes
 
 - **Size estimates** come from yt-dlp's format metadata for video and from duration × bitrate for audio. They are approximate (shown with `~`). Options over `MAX_FILE_MB` are marked ⚠️ and refused.
